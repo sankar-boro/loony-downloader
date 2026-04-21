@@ -1,0 +1,6 @@
+venv/
+downloads/
+node_modules/
+target/
+dist/
+lib/
