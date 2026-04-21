@@ -1,11 +1,21 @@
-# downloader
+# loony-downloader
 
-A production-ready video downloader built on [yt-dlp](https://github.com/yt-dlp/yt-dlp). Supports YouTube, Instagram, Twitter/X, and 1000+ other sites. Available as a Python script and a Node.js script — both share identical CLI flags and behaviour.
+A production-ready toolkit for downloading and splitting videos. Includes a video downloader built on [yt-dlp](https://github.com/yt-dlp/yt-dlp) and a video splitter powered by [FFmpeg](https://ffmpeg.org/). Supports YouTube, Instagram, Twitter/X, and 1000+ other sites. All tools are available in both Python and Node.js with identical behaviour.
+
+---
+
+## Tools
+
+| Script | Purpose |
+|---|---|
+| `download.py` / `download.js` | Download videos from 1000+ sites via yt-dlp |
+| `split.py` / `split.js` | Split a local video file into segments using chapter timestamps |
 
 ---
 
 ## Features
 
+### Downloader
 - Batch downloads (multiple URLs in one command)
 - Quality/format selection via yt-dlp format selectors
 - Audio-only extraction to MP3 (192 kbps)
@@ -15,6 +25,13 @@ A production-ready video downloader built on [yt-dlp](https://github.com/yt-dlp/
 - Custom HTTP headers
 - Per-URL success/failure tracking — exits with code 1 if any URL fails
 
+### Splitter
+- Split any video file into labelled segments using chapter timestamps
+- Lossless, near-instant splits via `ffmpeg -c copy` (no re-encoding)
+- Auto-detects video duration — last segment always runs to end of file
+- Sequential output naming: `01_Chapter_Name.mp4`, `02_Next_Chapter.mp4`, …
+- Optional filename prefix per batch
+
 ---
 
 ## Requirements
@@ -22,7 +39,7 @@ A production-ready video downloader built on [yt-dlp](https://github.com/yt-dlp/
 | Dependency | Purpose |
 |---|---|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Core download engine |
-| [FFmpeg](https://ffmpeg.org/) | Merging video+audio streams; MP3 extraction |
+| [FFmpeg](https://ffmpeg.org/) | Merging video+audio streams; MP3 extraction; video splitting |
 
 ---
 
@@ -247,6 +264,114 @@ python download.py URL --cookies ~/Downloads/cookies.txt
 ## Supported platforms
 
 yt-dlp supports 1000+ sites including YouTube, Instagram, Twitter/X, TikTok, Vimeo, Twitch, Reddit, and many more. See the [full extractor list](https://github.com/yt-dlp/yt-dlp/blob/master/supportedSites.md).
+
+---
+
+---
+
+## Video Splitter
+
+Split a locally downloaded video into labelled chapter segments using an array of timestamps.
+
+### Usage — Python
+
+```bash
+python split.py <input-file> [output-dir] [--prefix <prefix>]
+```
+
+### Usage — Node.js
+
+```bash
+node split.js <input-file> [output-dir] [prefix]
+```
+
+### Options
+
+| Argument | Default | Description |
+|---|---|---|
+| `input-file` | *(required)* | Path to the input video file |
+| `output-dir` | `./splits` | Directory to write segment files into |
+| `--prefix` / `prefix` | *(none)* | Optional string prepended to each output filename |
+
+### Examples
+
+```bash
+# Python — split into ./splits/
+python split.py video.mp4
+
+# Python — custom output dir and prefix
+python split.py video.mp4 -o ./chapters --prefix algebra
+
+# Node.js — split into ./splits/
+node split.js video.mp4
+
+# Node.js — custom output dir and prefix
+node split.js video.mp4 ./chapters algebra
+```
+
+### Output naming
+
+Segments are written as:
+
+```
+01_Exponent_Rules.mp4
+02_Simplifying_using_Exponent_Rules.mp4
+03_Simplifying_Radicals.mp4
+...
+```
+
+### Defining timestamps
+
+Edit the `TIMESTAMPS` / `EXAMPLE_TIMESTAMPS` array in `split.js` / `split.py`:
+
+```js
+// split.js
+const TIMESTAMPS = [
+  ["0:00:00", "Intro"],
+  ["0:10:14", "Chapter Two"],
+  ["1:05:00", "Chapter Three"],
+  // ...
+];
+```
+
+```python
+# split.py
+EXAMPLE_TIMESTAMPS = [
+    ("0:00:00", "Intro"),
+    ("0:10:14", "Chapter Two"),
+    ("1:05:00", "Chapter Three"),
+    # ...
+]
+```
+
+### Programmatic use — Python
+
+```python
+from split import split_video
+
+split_video(
+    input_file="video.mp4",
+    timestamps=[
+        ("0:00:00", "Intro"),
+        ("0:10:14", "Chapter Two"),
+    ],
+    output_dir="./chapters",
+    prefix="algebra",
+)
+```
+
+### Programmatic use — Node.js
+
+```js
+const { splitVideo } = require("./split");
+
+splitVideo("video.mp4", [
+  ["0:00:00", "Intro"],
+  ["0:10:14", "Chapter Two"],
+], "./chapters", "algebra");
+```
+
+> **Note:** Splitting uses `ffmpeg -c copy` — no re-encoding occurs. Splits are lossless and complete in seconds regardless of file size.
 
 ---
 
