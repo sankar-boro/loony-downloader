@@ -1,5 +1,6 @@
 # Python
 venv/
+youtube/state/
 __pycache__/
 *.py[cod]
 *.pyo
